@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 음정 막대 3개 + 궤적 -->
+    <path android:fillColor="#5AA9FF" android:pathData="M30,60h14v6h-14z" />
+    <path android:fillColor="#5AA9FF" android:pathData="M47,50h14v6h-14z" />
+    <path android:fillColor="#5AA9FF" android:pathData="M64,42h14v6h-14z" />
+    <path android:strokeColor="#3CCF8E" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M30,63 C38,64 42,52 50,53 C58,54 62,44 78,45" />
+</vector>

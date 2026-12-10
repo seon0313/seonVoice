@@ -5,12 +5,29 @@
 
 > 성도 모양은 소리로부터 역추정한 근사치이며 의료적 진단 용도가 아니다.
 
+두 가지로 제공된다.
+
+- **웹 앱** (TypeScript + Vite) — 프레임워크 레퍼런스 구현, 이 폴더 루트
+- **안드로이드 앱** (Kotlin + Jetpack Compose) — [`android/`](android/)
+
+## 노래방 모드 (음정 막대 + 실시간 교정)
+
+1. **유튜브 링크** (예: TJ노래방 영상)를 넣으면 공식 YouTube 임베드 플레이어로 영상·가사·반주를 재생하고, 플레이어의 재생 시각을 노래방 진행 시각으로 쓴다. 안드로이드에서는 유튜브 앱의 [공유] → seonVoice 로도 링크를 넘길 수 있다.
+2. **음정 막대**를 불러온다.
+   - **MIDI 파일** — 가장 정확. 보컬 음역의 단선율 트랙을 자동 선택하고 템포 변화를 반영한다.
+   - **오디오 파일에서 자동 추출** — 원곡이나 멜로디가 들어간 반주 파일에서 주선율을 뽑아 반음 단위 막대로 만든다. 유튜브 영상을 띄우지 않았다면 이 파일을 반주로 재생한다.
+3. **[노래 시작]** → 마이크 음정을 목표 음과 비교해 **▲ 올려요 / ▼ 내려요 / ● 좋아요**, 센트 편차, 점수를 실시간 표시한다.
+   - 키 조절(♭/♯), 옥타브 무시(남녀 키 차이 허용), 싱크 오프셋, 반응 지연 보정
+   - 안드로이드는 스피커 반주가 마이크로 섞이는 것을 줄이는 에코 제거 옵션이 있다. 이어폰을 쓰면 더 정확하다.
+
+**유튜브 오디오를 직접 받아 자동 추출하지 않는 이유:** 유튜브 스트림을 내려받거나 오디오를 추출하는 것은 YouTube 서비스 약관 위반이고, TJ 반주는 저작물이다. 그런 기능이 있는 앱은 Play 스토어에서 내려간다. 그래서 영상은 공식 임베드로 재생만 하고, 음정 막대는 사용자가 가진 MIDI나 오디오 파일에서 만든다. 퍼가기가 금지된 영상은 임베드로 재생되지 않는다.
+
 ## 실행
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173 → [마이크 시작] 또는 [데모]
-npm test           # DSP·파이프라인 단위 테스트
+npm test           # DSP·파이프라인·노래방 단위 테스트
 npm run build      # 타입 검사 + 프로덕션 빌드 (dist/)
 ```
 
@@ -39,6 +56,7 @@ Visualizer — requestAnimationFrame마다 렌더           src/viz/
 | `src/dsp/synth.ts` | 소스-필터 모음 합성기 (정답을 아는 테스트·데모 신호) |
 | `src/dsp/tube.ts` | Kelly-Lochbaum 음향관 시뮬레이터 (단면적 → 소리). 역추정 검증용 정답 생성기이자, 이후 분석-합성 역추정의 렌더러 |
 | `src/analyzers/` | 파이프라인 단계. `createDefaultPipeline()`이 1단계 묶음을 만든다 |
+| `src/karaoke/` | 노래방: 멜로디 모델, MIDI 파서, 오디오 멜로디 자동 추출(Web Worker), 실시간 코치, 재생 시계(유튜브/오디오/스톱워치), 유튜브 링크 파서 |
 | `src/viz/` | 캔버스 시각화 |
 | `tests/` | Vitest — 사인파/합성 모음/음향관 시뮬레이션으로 정확도 검증 |
 
@@ -68,11 +86,34 @@ DSP와 파이프라인은 브라우저 API에 의존하지 않으므로 Node(테
 - **고음**: F0가 높으면(대략 500Hz 이상) 배음 간격이 넓어 포먼트/성도 추정이 부정확해진다.
 - 마이크 특성과 방 울림의 영향을 보정하지 않는다.
 
+## 안드로이드 앱
+
+```
+android/
+  core/   순수 Kotlin (안드로이드 의존성 없음): DSP, VoiceAnalyzer, MIDI, 멜로디 추출, KaraokeCoach — JVM 단위 테스트
+  app/    Jetpack Compose UI: 노래방 탭(유튜브 WebView + 음정 막대), 발성 분석 탭(튜너·음정 기록·성도 모양)
+```
+
+- `core`는 웹의 `src/dsp`, `src/karaoke`와 같은 알고리즘을 Kotlin으로 옮긴 것이고, 같은 기준(사인파, 합성 모음, 합성 혼합음)으로 테스트한다.
+- 마이크: `AudioRecord`(48kHz float) → `Framer` → `VoiceAnalyzer`. 에코 제거를 켜면 `VOICE_COMMUNICATION` 소스와 `AcousticEchoCanceler`를 쓰고, 끄면 가공되지 않은 소스(`UNPROCESSED`, 미지원 기기는 `VOICE_RECOGNITION`)를 쓴다.
+- 오디오 파일 디코딩: `MediaExtractor`/`MediaCodec` → 모노 PCM → `MelodyExtractor`
+- 요구 사항: minSdk 26, compileSdk 37.2, AGP 9.5, Kotlin 2.5, Compose BOM 2026.12
+
+```bash
+cd android
+./gradlew :core:test                 # DSP·노래방 로직 (JVM)
+./gradlew :app:testDebugUnitTest     # Robolectric으로 실제 Compose 화면 구성 검사
+./gradlew :app:assembleDebug         # app/build/outputs/apk/debug/app-debug.apk
+```
+
+Android SDK 경로는 `ANDROID_HOME` 또는 `android/local.properties`의 `sdk.dir`로 지정한다. Android Studio에서는 `android/` 폴더를 열면 된다.
+
 ## 로드맵
 
 - **2단계 — 성대(음원) 지표**: IAIF 성문 역필터링 → 열림 비율(OQ)·NAQ, H1–H2, CPP(S) 기반 기식성/압착 게이지, HNR. 음량·F0 의존성 보정.
 - **3단계 — 역추정 모델**: `tube.ts`(또는 VocalTractLab/CHIMERA급 물리 모델)로 (파라미터, 소리) 쌍을 대량 생성해 신경망을 학습 → 실시간 성대·성도 파라미터 추정. 발성 기법 분류(VocalSet: 흉성/가성/벨팅/브레시/프라이).
 - **4단계 — 검증**: EGG(전기성문파형) 동시 녹음으로 성대 지표 정확도 측정.
 - 성능: 분석을 AudioWorklet/Worker로 이전, 핵심 DSP를 Rust→WASM으로.
+- 노래방: 가사 싱크(LRC) 표시, 음원 분리 모델(보컬/반주)로 MR에서도 정확한 멜로디 추출, 곡별 싱크 오프셋 저장, 구간 반복 연습.
 
 관련 논문·자료 정리는 [`docs/research.md`](docs/research.md).
