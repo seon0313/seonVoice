@@ -2,6 +2,7 @@ import type { Features } from './core/types';
 import { KaraokeCoach } from './karaoke/coach';
 import { MediaElementClock, StopwatchClock, YouTubeClock, type PlaybackClock } from './karaoke/clock';
 import { trackDuration, type MelodyTrack } from './karaoke/melody';
+import { offsetForFirstNoteAt } from './karaoke/sync';
 import { parseMidi } from './karaoke/midi';
 import { parseYouTubeId } from './karaoke/youtube';
 import { KaraokeView } from './viz/karaoke';
@@ -44,6 +45,44 @@ export function setupKaraoke(startMic: () => Promise<void>): KaraokeController {
     view.transpose = coach.options.transpose;
   };
   ['transpose', 'octave-free'].forEach((id) => $(id).addEventListener('change', applyOptions));
+
+  // ---- 수동 싱크 (임베드가 막히거나 TV·PC로 영상을 틀 때) ----
+  const offsetInput = $('offset') as HTMLInputElement;
+  const setOffset = (v: number) => {
+    offsetInput.value = (Math.round(v * 100) / 100).toFixed(2);
+  };
+  const alignNow = () => {
+    if (!coach.track) return;
+    setOffset(offsetForFirstNoteAt(coach.track, clock.now()));
+    coach.reset();
+    view.reset();
+  };
+  const nudge = (d: number) => setOffset(offset() + d);
+  $('btn-align').addEventListener('click', alignNow);
+  $('btn-nudge-back').addEventListener('click', () => nudge(-0.1));
+  $('btn-nudge-fwd').addEventListener('click', () => nudge(0.1));
+  document.addEventListener('keydown', (e) => {
+    if (!active || (e.target as HTMLElement).closest('input, select, textarea')) return;
+    if (e.code === 'Space') alignNow();
+    else if (e.code === 'ArrowLeft') nudge(-0.1);
+    else if (e.code === 'ArrowRight') nudge(0.1);
+    else return;
+    e.preventDefault();
+  });
+
+  $('btn-yt-tab').addEventListener('click', () => {
+    const id = parseYouTubeId(($('yt-url') as HTMLInputElement).value);
+    if (!id) {
+      status.textContent = '유튜브 링크를 인식하지 못했습니다.';
+      return;
+    }
+    window.open(`https://www.youtube.com/watch?v=${id}`, '_blank', 'noopener');
+    ytPlayer?.destroy();
+    ytPlayer = null;
+    $('yt-player').replaceChildren();
+    clock = new StopwatchClock();
+    status.textContent = '유튜브를 새 탭에서 열었습니다. [노래 시작] 후, 첫 가사가 나오는 순간 [지금 첫 음!](스페이스)을 누르세요.';
+  });
 
   $('btn-yt').addEventListener('click', async () => {
     const id = parseYouTubeId(($('yt-url') as HTMLInputElement).value);
@@ -137,6 +176,7 @@ export function setupKaraoke(startMic: () => Promise<void>): KaraokeController {
       await backing.play();
     } else clock = new StopwatchClock();
     active = true;
+    if (!ytPlayer && !backing && coach.track) status.textContent = '수동 싱크: 첫 가사가 나오는 순간 [지금 첫 음!](스페이스)을 누르세요.';
     if (!coach.track) status.textContent = '음정 막대 없이 시작했습니다 — 내 음정만 표시됩니다.';
   });
 

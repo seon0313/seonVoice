@@ -38,3 +38,4 @@ footer { color: var(--muted); font-size: 12px; padding: 0 16px 16px; }
 #yt-wrap iframe, #yt-player { width: 100%; height: 100%; }
 #cv-karaoke { height: 300px; grid-column: auto; }
 #yt-wrap:has(#yt-player:empty) + #cv-karaoke { grid-column: 1 / -1; }
+.sync-controls { margin-top: 6px; }

@@ -3,6 +3,7 @@ package com.seonvoice.app
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -25,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import com.seonvoice.app.karaoke.ClockMode
 import com.seonvoice.app.ui.AppViewModel
 import com.seonvoice.app.ui.KaraokeScreen
 import com.seonvoice.app.ui.SeonVoiceTheme
@@ -33,6 +35,7 @@ import com.seonvoice.app.ui.collectAsStateLifecycle
 
 class MainActivity : ComponentActivity() {
     private val vm: AppViewModel by viewModels()
+    private val engine get() = vm.engine
     private var sharedLink by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,13 +45,21 @@ class MainActivity : ComponentActivity() {
         setContent {
             SeonVoiceTheme {
                 var pending by remember { mutableStateOf<(() -> Unit)?>(null) }
-                val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-                    if (granted) pending?.invoke() else vm.setStatus("마이크 권한이 필요합니다.")
+                val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
+                    if (granted[Manifest.permission.RECORD_AUDIO] == true) pending?.invoke() else engine.setStatus("마이크 권한이 필요합니다.")
                     pending = null
                 }
                 val requestMic: (() -> Unit) -> Unit = { action ->
                     if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) action()
-                    else { pending = action; permission.launch(Manifest.permission.RECORD_AUDIO) }
+                    else {
+                        pending = action
+                        // 알림 권한은 오버레이(포그라운드 서비스) 알림 표시용 — 거절해도 동작한다
+                        val perms = buildList {
+                            add(Manifest.permission.RECORD_AUDIO)
+                            if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+                        }
+                        permission.launch(perms.toTypedArray())
+                    }
                 }
                 var tab by rememberSaveable { mutableIntStateOf(0) }
                 Scaffold { inner ->
@@ -58,11 +69,11 @@ class MainActivity : ComponentActivity() {
                             Tab(selected = tab == 1, onClick = { tab = 1 }, text = { Text("🔬 발성 분석") })
                         }
                         when (tab) {
-                            0 -> KaraokeScreen(vm, sharedLink, requestMic)
+                            0 -> KaraokeScreen(engine, sharedLink, requestMic)
                             else -> {
-                                val features by vm.features.collectAsStateLifecycle()
-                                val micOn by vm.micOn.collectAsStateLifecycle()
-                                VoiceScreen(features, micOn, onStart = { cm -> requestMic { vm.startMic(cm) } }, onStop = vm::stopMic)
+                                val features by engine.features.collectAsStateLifecycle()
+                                val micOn by engine.micOn.collectAsStateLifecycle()
+                                VoiceScreen(features, micOn, onStart = { cm -> requestMic { engine.startMic(cm) } }, onStop = engine::stopMic)
                             }
                         }
                     }
@@ -85,6 +96,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
-        if (!isChangingConfigurations) vm.stopMic()
+        // 유튜브 앱 위 오버레이로 부르는 중이면 마이크를 유지한다 (포그라운드 서비스가 관리)
+        val overlayMode = engine.state.value.mode == ClockMode.YOUTUBE_APP && engine.state.value.singing
+        if (!isChangingConfigurations && !overlayMode) engine.stopMic()
     }
 }

@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.seonvoice.app.ui.PitchBars
 import com.seonvoice.app.ui.SeonVoiceTheme
-import com.seonvoice.app.ui.TrailPoint
+import com.seonvoice.app.karaoke.TrailPoint
 import com.seonvoice.app.ui.VoiceScreen
 import com.seonvoice.core.analysis.Framer
 import com.seonvoice.core.analysis.VoiceAnalyzer

@@ -12,6 +12,7 @@ import com.seonvoice.core.karaoke.MelodySource
 import com.seonvoice.core.karaoke.MelodyTrack
 import com.seonvoice.core.karaoke.Midi
 import com.seonvoice.core.karaoke.YouTube
+import com.seonvoice.core.karaoke.offsetForFirstNoteAt
 import java.io.ByteArrayOutputStream
 import kotlin.math.PI
 import kotlin.math.roundToInt
@@ -147,5 +148,15 @@ class KaraokeTest {
             "https://music.youtube.com/watch?v=dQw4w9WgXcQ", "dQw4w9WgXcQ",
         )) assertEquals("dQw4w9WgXcQ", YouTube.parseId(u), u)
         assertNull(YouTube.parseId("https://example.com/watch?v=dQw4w9WgXcQ"))
+    }
+}
+
+class SyncTest {
+    @Test
+    fun firstNoteTapAlignsSongTime() {
+        val track = MelodyTrack("", listOf(MelodyNote(12.5, 13.0, 60), MelodyNote(13.0, 14.0, 62)), MelodySource.MIDI)
+        val clockAtTap = 3.2
+        val offset = track.offsetForFirstNoteAt(clockAtTap)
+        assertEquals(12.5, clockAtTap + offset, 1e-9)
     }
 }

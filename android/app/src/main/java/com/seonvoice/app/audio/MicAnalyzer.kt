@@ -51,7 +51,11 @@ class MicAnalyzer(private val context: Context, private val onFeatures: (VoiceFe
                 record.startRecording()
                 while (running) {
                     val n = record.read(buf, 0, buf.size, AudioRecord.READ_BLOCKING)
-                    if (n > 0) framer.push(buf, n) else if (n < 0) break
+                    when {
+                        n > 0 -> framer.push(buf, n)
+                        n == 0 -> Thread.sleep(5) // 데이터 없음: 바쁜 대기 방지
+                        else -> break
+                    }
                 }
             } catch (e: Exception) {
                 Log.e("MicAnalyzer", "recording failed", e)

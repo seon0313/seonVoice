@@ -18,6 +18,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.sp
+import com.seonvoice.app.karaoke.TrailPoint
 import com.seonvoice.core.dsp.Music
 import com.seonvoice.core.karaoke.Guidance
 import com.seonvoice.core.karaoke.GuidanceState

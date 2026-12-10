@@ -163,3 +163,11 @@ describe('parseYouTubeId', () => {
   ])('%s', (url, id) => expect(parseYouTubeId(url)).toBe(id));
   it('rejects other sites', () => expect(parseYouTubeId('https://example.com/watch?v=dQw4w9WgXcQ')).toBeNull());
 });
+
+describe('manual sync', () => {
+  it('aligns the first note to the tap moment', async () => {
+    const { offsetForFirstNoteAt } = await import('../src/karaoke/sync');
+    const track: MelodyTrack = { title: '', source: 'midi', notes: [{ start: 12.5, end: 13, midi: 60 }] };
+    expect(3.2 + offsetForFirstNoteAt(track, 3.2)).toBeCloseTo(12.5, 9);
+  });
+});

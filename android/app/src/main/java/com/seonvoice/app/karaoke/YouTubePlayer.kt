@@ -49,9 +49,9 @@ fun YouTubePlayer(
                 setBackgroundColor(0xFF000000.toInt())
                 addJavascriptInterface(object {
                     @JavascriptInterface fun onTime(t: Double, state: Int) = clock.report(t, state)
-                    @JavascriptInterface fun onReady() = main.post { onStatus("영상 준비됨. 음정 막대를 불러온 뒤 [노래 시작]을 누르세요.") }.let { }
+                    @JavascriptInterface fun onReady() = main.post { onStatus("영상 준비됨. 재생이 '봇 확인'으로 막히면 [유튜브 앱에서 부르기]를 쓰세요.") }.let { }
                     @JavascriptInterface fun onError(code: Int) = main.post {
-                        onStatus("영상 재생 불가 (코드 $code) — 퍼가기가 금지된 영상일 수 있습니다.")
+                        onStatus("앱 안 재생 불가 (코드 $code) — [유튜브 앱에서 부르기]를 쓰세요.")
                     }.let { }
                 }, "SeonBridge")
                 controller.webView = this
@@ -73,7 +73,8 @@ fun YouTubePlayer(
     }
 }
 
-private const val BASE_URL = "https://seonvoice.app"
+/** 유튜브 임베드 정책: 앱 WebView는 https://<패키지명> 형태의 출처(Referer)로 식별한다 */
+private const val BASE_URL = "https://com.seonvoice.app"
 
 private fun html(id: String) = """
 <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">

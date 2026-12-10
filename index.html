@@ -34,6 +34,7 @@
         <strong>🎤 노래방 모드</strong>
         <input id="yt-url" type="url" placeholder="유튜브 링크 (예: TJ노래방 영상)" />
         <button id="btn-yt">영상 불러오기</button>
+        <button id="btn-yt-tab" title="임베드가 '봇 확인'으로 막힐 때: 유튜브를 새 탭에서 열고 수동으로 싱크">↗ 유튜브에서 열기</button>
         <span class="sep"></span>
         <span class="muted">음정 막대:</span>
         <label class="file">🎼 MIDI<input id="melody-midi" type="file" accept=".mid,.midi,audio/midi" hidden /></label>
@@ -44,7 +45,14 @@
         <label><input id="octave-free" type="checkbox" checked /> 옥타브 무시</label>
         <button id="btn-sing" class="primary">🎤 노래 시작</button>
       </div>
-      <div id="karaoke-status" class="muted">유튜브 링크로 영상을 띄우고, 음정 막대(MIDI 또는 오디오 파일)를 불러오세요. 스피커 소리가 마이크로 들어가지 않게 이어폰을 권장합니다.</div>
+      <div class="karaoke-controls sync-controls">
+        <span class="muted">싱크:</span>
+        <button id="btn-nudge-back" title="← 키">◀ 0.1초</button>
+        <button id="btn-align" class="primary" title="스페이스 키">지금 첫 음!</button>
+        <button id="btn-nudge-fwd" title="→ 키">0.1초 ▶</button>
+        <span class="muted">첫 가사가 나오는 순간 [지금 첫 음!] (스페이스) · 막대가 늦으면 ▶(→) 빠르면 ◀(←)</span>
+      </div>
+      <div id="karaoke-status" class="muted">유튜브 링크로 영상을 띄우고, 음정 막대(MIDI 또는 오디오 파일)를 불러오세요. 영상이 '봇 확인'으로 막히면 [↗ 유튜브에서 열기]로 다른 탭·TV에서 틀고 [지금 첫 음!]으로 맞추세요. 이어폰을 권장합니다.</div>
       <div class="karaoke-stage">
         <div id="yt-wrap"><div id="yt-player"></div></div>
         <canvas id="cv-karaoke"></canvas>
