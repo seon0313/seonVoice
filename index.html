@@ -29,6 +29,27 @@
       </div>
       <div id="status">마이크를 시작하거나 데모를 눌러보세요.</div>
     </header>
+    <section id="karaoke" class="karaoke">
+      <div class="karaoke-controls">
+        <strong>🎤 노래방 모드</strong>
+        <input id="yt-url" type="url" placeholder="유튜브 링크 (예: TJ노래방 영상)" />
+        <button id="btn-yt">영상 불러오기</button>
+        <span class="sep"></span>
+        <span class="muted">음정 막대:</span>
+        <label class="file">🎼 MIDI<input id="melody-midi" type="file" accept=".mid,.midi,audio/midi" hidden /></label>
+        <label class="file">🎵 오디오에서 자동 추출<input id="melody-audio" type="file" accept="audio/*" hidden /></label>
+        <span class="sep"></span>
+        <label>키 <input id="transpose" type="number" value="0" min="-12" max="12" step="1" /></label>
+        <label>싱크 <input id="offset" type="number" value="0" min="-10" max="10" step="0.05" />초</label>
+        <label><input id="octave-free" type="checkbox" checked /> 옥타브 무시</label>
+        <button id="btn-sing" class="primary">🎤 노래 시작</button>
+      </div>
+      <div id="karaoke-status" class="muted">유튜브 링크로 영상을 띄우고, 음정 막대(MIDI 또는 오디오 파일)를 불러오세요. 스피커 소리가 마이크로 들어가지 않게 이어폰을 권장합니다.</div>
+      <div class="karaoke-stage">
+        <div id="yt-wrap"><div id="yt-player"></div></div>
+        <canvas id="cv-karaoke"></canvas>
+      </div>
+    </section>
     <main>
       <section class="panel tuner"><h2>음정</h2><canvas id="cv-tuner"></canvas></section>
       <section class="panel track"><h2>음정 궤적 <small>초록 ±10¢ · 노랑 ±25¢ · 빨강 그 이상</small></h2><canvas id="cv-track"></canvas></section>

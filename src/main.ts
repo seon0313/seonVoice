@@ -1,4 +1,5 @@
 import { createDefaultPipeline } from './analyzers';
+import { setupKaraoke } from './karaoke-ui';
 import { AudioSource } from './audio/source';
 import { midiToName } from './dsp/music';
 import { synthVowel, VOWELS } from './dsp/synth';
@@ -50,7 +51,12 @@ targetSel.addEventListener('change', () => {
   pitchTrack.target = targetSel.value ? Number(targetSel.value) : null;
 });
 
-const source = new AudioSource((frame) => pipeline.process(frame));
+const source = new AudioSource((frame) => karaoke.onFeatures(pipeline.process(frame)));
+const karaoke = setupKaraoke(async () => {
+  pipeline.reset();
+  await source.startMicrophone();
+  setRunning(true, `노래방 · 마이크 입력 분석 중 · ${source.sampleRate} Hz`);
+});
 
 function setRunning(running: boolean, msg: string) {
   btnStop.disabled = !running;
@@ -94,6 +100,7 @@ btnStop.addEventListener('click', async () => {
 
 const loop = () => {
   pipeline.render();
+  karaoke.render();
   requestAnimationFrame(loop);
 };
 requestAnimationFrame(loop);

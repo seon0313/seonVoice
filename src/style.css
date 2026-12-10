@@ -24,3 +24,17 @@ canvas { display: block; width: 100%; }
 .vowel { grid-area: vowel; } .vowel canvas { height: 220px; }
 .spec { grid-area: spec; } .spec canvas { height: 220px; }
 footer { color: var(--muted); font-size: 12px; padding: 0 16px 16px; }
+
+.muted { color: var(--muted); }
+.karaoke { margin: 12px 16px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px; }
+.karaoke-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.karaoke-controls label { color: var(--muted); display: inline-flex; align-items: center; gap: 4px; }
+#yt-url { flex: 1 1 260px; min-width: 200px; background: #1a1e27; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; font: inherit; }
+#karaoke-status { font-size: 13px; margin: 6px 0; }
+.karaoke-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 10px; }
+@media (max-width: 900px) { .karaoke-stage { grid-template-columns: 1fr; } }
+#yt-wrap { aspect-ratio: 16 / 9; background: #000; border-radius: 6px; overflow: hidden; }
+#yt-wrap:has(#yt-player:empty) { display: none; }
+#yt-wrap iframe, #yt-player { width: 100%; height: 100%; }
+#cv-karaoke { height: 300px; grid-column: auto; }
+#yt-wrap:has(#yt-player:empty) + #cv-karaoke { grid-column: 1 / -1; }
