@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>seonVoice — 발성·음정 시각화</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>seonVoice</h1>
+      <div class="controls">
+        <button id="btn-mic" class="primary">🎙 마이크 시작</button>
+        <label class="file">📁 오디오 파일<input id="file" type="file" accept="audio/*" hidden /></label>
+        <button id="btn-demo">▶ 데모 (합성 모음)</button>
+        <button id="btn-stop" disabled>■ 정지</button>
+        <span class="sep"></span>
+        <label>A4 <input id="a4" type="number" value="440" min="415" max="466" step="1" /> Hz</label>
+        <label>목표 음
+          <select id="target"><option value="">자동</option></select>
+        </label>
+        <label>성도 길이
+          <select id="tract">
+            <option value="17">성인 남성 (17cm)</option>
+            <option value="14.5">성인 여성 (14.5cm)</option>
+            <option value="12">아동 (12cm)</option>
+          </select>
+        </label>
+      </div>
+      <div id="status">마이크를 시작하거나 데모를 눌러보세요.</div>
+    </header>
+    <main>
+      <section class="panel tuner"><h2>음정</h2><canvas id="cv-tuner"></canvas></section>
+      <section class="panel track"><h2>음정 궤적 <small>초록 ±10¢ · 노랑 ±25¢ · 빨강 그 이상</small></h2><canvas id="cv-track"></canvas></section>
+      <section class="panel tract"><h2>성도 모양 (추정)</h2><canvas id="cv-tract"></canvas></section>
+      <section class="panel vowel"><h2>모음 공간 (F1·F2)</h2><canvas id="cv-vowel"></canvas></section>
+      <section class="panel spec"><h2>스펙트로그램 <small>주황 점 = 포먼트</small></h2><canvas id="cv-spec"></canvas></section>
+    </main>
+    <footer>성도 모양은 소리로부터 역추정한 근사치이며 의료적 진단 용도가 아닙니다.</footer>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
